@@ -1,18 +1,50 @@
-let subjects = []
+let subjects = JSON.parse(localStorage.getItem("savedSubjects")) || []
+
 const submit_button = document.getElementById("submit-button")
 const input = document.querySelector("input")
 const cards = document.getElementById("card-container")
 
+function saveAndRender() {
+    localStorage.setItem("savedSubjects", JSON.stringify(subjects))
+    renderSubjects()
+}
 
-submit_button.addEventListener("click" , renderSubjects)
+renderSubjects()
+
+
+submit_button.addEventListener("click" , function(){
+    let subject_name = input.value.trim()
+    if(subject_name === "") return
+    subjects.push({name: subject_name, total : 0, attended : 0})
+    input.value= ""
+    saveAndRender()
+})
+cards.addEventListener("click",function(event){
+    const index = event.target.getAttribute("data-index")
+
+    if(index===null){return};
+
+    if(event.target.classList.contains("present-btn")){
+        subjects[index].attended++
+        subjects[index].total++
+        saveAndRender()
+    }
+
+    if(event.target.classList.contains("absent-btn")){
+        subjects[index].total++
+        saveAndRender()
+    }
+
+    if(event.target.classList.contains("delete-btn")){
+        subjects.splice(index,1)
+        saveAndRender()
+    }
+})
 
 
 function renderSubjects(){
     cards.innerHTML = ""
     let subjectString = ""
-    let subject_name = input.value
-    subjects.push({name: subject_name, total : 0, attended : 0})
-    
 
     subjects.forEach(function(item,index,arr){
         subjectString += `<div class="bg-white rounded-xl shadow-md p-5 border border-gray-100 flex flex-col justify-between">
@@ -51,22 +83,22 @@ function renderSubjects(){
 
             <!-- Action Buttons -->
             <div class="flex gap-2">
-                <button  class=" present-button flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium py-2 px-3 rounded-lg transition-colors">
+                <button  class=" present-btn flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium py-2 px-3 rounded-lg transition-colors"
+                data-index="${index}">
                     Present
                 </button>
-                <button  class="absent-button flex-1 bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium py-2 px-3 rounded-lg transition-colors">
+                <button  class="absent-btn flex-1 bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium py-2 px-3 rounded-lg transition-colors" data-index="${index}">
                     Absent
                 </button>
             </div>
         </div>`
 
     })
-    input.value = ""
+
     cards.innerHTML = subjectString
     
 }
 
 
-presentButton.addEventListener("click", function(e){
-    console.log(e)
-} )
+
+
